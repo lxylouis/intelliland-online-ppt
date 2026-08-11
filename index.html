@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Intelliland 一站式 AI 应用平台路演演示" />
+    <title>Intelliland｜一站式 AI 应用平台</title>
+    <style>
+      :root {
+        --blue: #245edb;
+        --ink: #10234e;
+        --muted: #64708b;
+        --surface: rgba(255, 255, 255, 0.94);
+        --shadow: 0 20px 60px rgba(20, 42, 94, 0.16);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(79, 139, 255, 0.2), transparent 28rem),
+          radial-gradient(circle at 85% 92%, rgba(98, 199, 255, 0.18), transparent 25rem),
+          #eef3ff;
+        color: var(--ink);
+        font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      }
+
+      .app {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        height: 100vh;
+        padding: clamp(10px, 1.8vw, 24px);
+        gap: clamp(10px, 1.3vw, 18px);
+      }
+
+      .topbar,
+      .controls {
+        width: min(1280px, 100%);
+        justify-self: center;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 34px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand strong {
+        color: #2659c9;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        letter-spacing: -0.4px;
+      }
+
+      .brand span {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .stage-shell {
+        position: relative;
+        display: grid;
+        min-height: 0;
+        place-items: center;
+      }
+
+      .stage {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        width: min(1280px, 100%);
+        max-height: 100%;
+        overflow: hidden;
+        border-radius: clamp(8px, 1vw, 14px);
+        background: #fff;
+        box-shadow: var(--shadow);
+        isolation: isolate;
+        touch-action: pan-y;
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 300ms ease;
+      }
+
+      .slide.is-active {
+        z-index: 1;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .slide img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        user-select: none;
+      }
+
+      .video-hotspot {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        opacity: 0;
+      }
+
+      .video-hotspot::before {
+        display: grid;
+        width: clamp(36px, 4vw, 56px);
+        height: clamp(36px, 4vw, 56px);
+        place-items: center;
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        border-radius: 50%;
+        background: rgba(36, 94, 219, 0.9);
+        box-shadow: 0 6px 18px rgba(0, 37, 119, 0.3);
+        color: #fff;
+        content: "▶";
+        font-size: clamp(14px, 1.5vw, 22px);
+        text-indent: 3px;
+      }
+
+      .video-hotspot:focus-visible,
+      .video-hotspot:hover { opacity: 1; }
+
+      .video-hotspot.desktop-demo {
+        left: 7.03125%; top: 27.407%; width: 57.969%; height: 64.63%;
+      }
+
+      .video-hotspot.mobile-demo {
+        left: 73.285%; top: 28.24%; width: 19.896%; height: 59.72%;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: auto minmax(120px, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .counter {
+        min-width: 44px;
+        color: var(--muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .progress {
+        height: 4px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: rgba(51, 92, 185, 0.16);
+      }
+
+      .progress > span {
+        display: block;
+        width: 11.111%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #2959d0, #5ba9ff);
+        transition: width 250ms ease;
+      }
+
+      .actions { display: flex; gap: 8px; }
+
+      button.action {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid rgba(40, 81, 174, 0.14);
+        border-radius: 9px;
+        background: var(--surface);
+        color: #2856bb;
+        cursor: pointer;
+        font: inherit;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+
+      button.action:hover { background: #fff; transform: translateY(-1px); }
+      button.action:focus-visible, .video-hotspot:focus-visible, .dialog-close:focus-visible {
+        outline: 3px solid rgba(43, 111, 238, 0.45);
+        outline-offset: 2px;
+      }
+
+      .video-dialog {
+        position: fixed;
+        z-index: 10;
+        display: none;
+        inset: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        border: 0;
+        background: rgba(6, 17, 45, 0.82);
+      }
+
+      .video-dialog[open] { display: flex; }
+
+      .dialog-card {
+        position: relative;
+        width: min(1100px, 100%);
+        max-height: 100%;
+      }
+
+      .dialog-card video {
+        display: block;
+        width: 100%;
+        max-height: calc(100vh - 48px);
+        border-radius: 12px;
+        background: #000;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      }
+
+      .dialog-close {
+        position: absolute;
+        z-index: 1;
+        top: 10px;
+        right: 10px;
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(4, 12, 35, 0.72);
+        color: #fff;
+        cursor: pointer;
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      body:has(.video-dialog[open]) { overflow: hidden; }
+
+      @media (max-width: 640px) {
+        .app { padding: 10px; }
+        .topbar { min-height: 26px; }
+        .brand span, .hint { display: none; }
+        .stage { border-radius: 7px; }
+        .controls { gap: 9px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" aria-label="Intelliland 路演演示">
+      <header class="topbar">
+        <div class="brand"><strong>Intelliland</strong><span>一站式 AI 应用平台</span></div>
+        <div class="hint">← → 翻页 · F 全屏 · 第 3 页可播放实机演示</div>
+      </header>
+
+      <section class="stage-shell" aria-live="polite">
+        <div class="stage" id="stage" aria-label="演示页面，单击左半区域上一页，右半区域下一页">
+          <article class="slide is-active" aria-label="第 1 页"><img src="assets/slides/source-slide-01.png" alt="Intelliland：面向非专业开发出身的个人和中小团队的 AI 应用快速构建、托管和运行的一站式平台" /></article>
+          <article class="slide" aria-label="第 2 页"><img src="assets/slides/source-slide-02.png" alt="两类客户都有明确需求，但都缺少 AI 应用落地能力" /></article>
+          <article class="slide" aria-label="第 3 页">
+            <img src="assets/slides/source-slide-03.png" alt="什么是 AI 应用的一站式平台，包含电脑端与移动端实机演示" />
+            <button class="video-hotspot desktop-demo" type="button" data-video="assets/media/media-3-2.mp4" aria-label="播放 Intelliland 全流程实机演示"></button>
+            <button class="video-hotspot mobile-demo" type="button" data-video="assets/media/media-3-5.mp4" aria-label="播放冰箱贴外语教室移动端实机演示"></button>
+          </article>
+          <article class="slide" aria-label="第 4 页"><img src="assets/slides/source-slide-04.png" alt="核心团队：技术、产品、市场和销售能力完整" /></article>
+          <article class="slide" aria-label="第 5 页"><img src="assets/slides/source-slide-05.png" alt="早期 PMF 信号：专业服务领域极需要垂直 AI 应用" /></article>
+          <article class="slide" aria-label="第 6 页"><img src="assets/slides/source-slide-06.png" alt="竞品对比和差异化竞争" /></article>
+          <article class="slide" aria-label="第 7 页"><img src="assets/slides/source-slide-07.png" alt="首年收入目标和财务计划" /></article>
+          <article class="slide" aria-label="第 8 页"><img src="assets/slides/source-slide-08.png" alt="两件更多的事：软硬结合和 Token 出海" /></article>
+          <article class="slide" aria-label="第 9 页"><img src="assets/slides/source-slide-09.png" alt="谢谢观看，欢迎体验 Intelliland" /></article>
+        </div>
+      </section>
+
+      <footer class="controls">
+        <output class="counter" id="counter" aria-live="polite">1 / 9</output>
+        <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+        <div class="actions">
+          <button class="action" id="prev" type="button" aria-label="上一页">←</button>
+          <button class="action" id="next" type="button" aria-label="下一页">→</button>
+          <button class="action" id="fullscreen" type="button" aria-label="切换全屏">⛶</button>
+        </div>
+      </footer>
+    </main>
+
+    <dialog class="video-dialog" id="videoDialog" aria-label="实机演示视频">
+      <div class="dialog-card">
+        <button class="dialog-close" id="closeVideo" type="button" aria-label="关闭视频">×</button>
+        <video id="demoVideo" controls playsinline preload="metadata"></video>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        const slides = [...document.querySelectorAll('.slide')];
+        const stage = document.querySelector('#stage');
+        const counter = document.querySelector('#counter');
+        const progressFill = document.querySelector('#progressFill');
+        const dialog = document.querySelector('#videoDialog');
+        const video = document.querySelector('#demoVideo');
+        const closeVideo = document.querySelector('#closeVideo');
+        let current = 0;
+        let startX = 0;
+
+        function show(index) {
+          current = (index + slides.length) % slides.length;
+          slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+          counter.value = `${current + 1} / ${slides.length}`;
+          progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+
+        function previous() { show(current - 1); }
+        function next() { show(current + 1); }
+
+        document.querySelector('#prev').addEventListener('click', previous);
+        document.querySelector('#next').addEventListener('click', next);
+        document.querySelector('#fullscreen').addEventListener('click', async () => {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        });
+
+        stage.addEventListener('click', (event) => {
+          if (event.target.closest('.video-hotspot')) return;
+          const box = stage.getBoundingClientRect();
+          if (event.clientX - box.left < box.width / 2) previous(); else next();
+        });
+
+        stage.addEventListener('pointerdown', (event) => { startX = event.clientX; });
+        stage.addEventListener('pointerup', (event) => {
+          const movement = event.clientX - startX;
+          if (Math.abs(movement) > 45) movement > 0 ? previous() : next();
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (dialog.open) {
+            if (event.key === 'Escape') closeDialog();
+            return;
+          }
+          if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); next(); }
+          if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); previous(); }
+          if (event.key.toLowerCase() === 'f') document.querySelector('#fullscreen').click();
+          if (event.key === 'Home') show(0);
+          if (event.key === 'End') show(slides.length - 1);
+        });
+
+        function closeDialog() {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          dialog.close();
+        }
+
+        document.querySelectorAll('.video-hotspot').forEach((button) => {
+          button.addEventListener('click', () => {
+            video.src = button.dataset.video;
+            dialog.showModal();
+            video.play().catch(() => {});
+          });
+        });
+        closeVideo.addEventListener('click', closeDialog);
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) closeDialog(); });
+        dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeDialog(); });
+
+        const initial = Number(location.hash.replace('#slide-', ''));
+        if (Number.isInteger(initial) && initial >= 1 && initial <= slides.length) show(initial - 1);
+      })();
+    </script>
+  </body>
+</html>
